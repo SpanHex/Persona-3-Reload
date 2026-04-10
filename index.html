@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona 3 Reload</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+
+    <style>
+        @font-face {
+            font-family: 'RodinLocal';
+            src:
+                local('FOT-Rodin Pro DB'),
+                local('FOT-Rodin Pro M'),
+                local('FOT-Rodin Pro'),
+                local('Rodin Pro DB'),
+                local('Rodin Pro M'),
+                local('Rodin');
+            font-display: swap;
+        }
+
+        body {
+            --persona-font: 'RodinLocal', 'FOT-Rodin Pro DB', 'FOT-Rodin Pro', 'Rodin Pro DB', 'Anton', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow: hidden;
+            font-family: var(--persona-font);
+            background: #000;
+        }
+
+        video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 24px;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: clamp(18px, 2vw, 28px);
+            text-align: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .links {
+            position: absolute;
+            top: 50.5%;
+            left: 61.2%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transform: translate(-50%, -50%) rotate(-7deg);
+            z-index: 3;
+            text-align: left;
+            width: fit-content;
+            max-width: min(88vw, 620px);
+        }
+
+        .links a {
+            --offset-x: 0em;
+            --offset-y: 0em;
+            --base-scale: 1;
+            --text-slice: polygon(0 82%, 0 34%, 100% 0, 100% 52%);
+            position: relative;
+            display: block;
+            width: max-content;
+            isolation: isolate;
+
+            font-family: var(--persona-font);
+            font-size: clamp(40px, 5.3vw, 60px);
+            font-weight: 900;
+            letter-spacing: -0.085em;
+
+            text-decoration: none;
+            text-transform: uppercase;
+
+            margin: -0.01em 0;
+            line-height: 0.84;
+
+            transform: translate(var(--offset-x), var(--offset-y)) skewX(-12deg) scale(var(--base-scale));
+            transform-origin: left center;
+            transition: transform 0.18s ease, filter 0.18s ease;
+        }
+
+        .links a .label,
+        .links a .shadow,
+        .links a .hover-fill,
+        .links a .slash {
+            display: block;
+        }
+
+        .links a .shadow,
+        .links a .label {
+            line-height: inherit;
+            letter-spacing: inherit;
+            text-transform: inherit;
+        }
+
+        .links a .shadow {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            color: rgba(19, 56, 156, 0.84);
+            transform: translate(0.09em, 0.11em);
+            pointer-events: none;
+            transition: color 0.18s ease, transform 0.18s ease;
+        }
+
+        .links a .label {
+            position: relative;
+            z-index: 4;
+            color: #76ebff;
+            transition: color 0.18s ease;
+            text-shadow: 0 0 1px rgba(255, 255, 255, 0.25);
+        }
+
+        .links a .hover-fill {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            color: #ff2222;
+            opacity: 0;
+            pointer-events: none;
+            text-shadow: none;
+            line-height: inherit;
+            letter-spacing: inherit;
+            text-transform: inherit;
+            clip-path: var(--text-slice);
+            transition: opacity 0.2s ease;
+        }
+
+        .links a .slash {
+            position: absolute;
+            left: -1.7em;
+            top: 33%;
+            width: calc(100% + 3.2em);
+            height: 0.72em;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 2;
+            transform: translateY(-50%);
+            transition: opacity 0.12s ease;
+        }
+
+        .links a .slash svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .links a .slash-shadow {
+            fill: #ff4fa5;
+        }
+
+        .links a .slash-main {
+            fill: #ffffff;
+        }
+
+        @keyframes slashBob {
+            from {
+                transform: translateY(-2px);
+            }
+            to {
+                transform: translateY(2px);
+            }
+        }
+
+        .links a:nth-child(1) {
+            --offset-x: 0.52em;
+            --offset-y: -0.12em;
+        }
+
+        .links a:nth-child(2) {
+            --offset-x: 0.18em;
+            --offset-y: 0.12em;
+        }
+
+        .links a:nth-child(3) {
+            --offset-x: 0.24em;
+            --offset-y: 0.22em;
+        }
+
+        /* hover state */
+        .links a:is(:hover, .is-active) {
+            transform: translate(calc(var(--offset-x) + 0.1em), calc(var(--offset-y) - 0.04em)) skewX(-12deg) scale(1.06);
+            transform-origin: left center;
+            z-index: 8;
+        }
+
+        .links a:is(:hover, .is-active) .label {
+            color: #090909;
+        }
+
+        .links a:is(:hover, .is-active) .shadow {
+            color: rgba(0, 0, 0, 0.56);
+            transform: translate(0.12em, 0.1em);
+        }
+
+        .links a:is(:hover, .is-active) .slash,
+        .links a:is(:hover, .is-active) .hover-fill {
+            opacity: 1;
+        }
+
+        .links a:is(:hover, .is-active) .slash {
+            animation: slashBob 0.42s ease-in-out infinite alternate;
+        }
+
+        .links a:is(:hover, .is-active) .hover-fill {
+            animation: slashBob 0.42s ease-in-out infinite alternate;
+        }
+
+        @media (max-width: 900px) {
+            .links {
+                left: 60%;
+                max-width: min(90vw, 500px);
+            }
+
+            .links a .slash {
+                left: -1.55em;
+                width: calc(100% + 2.95em);
+                height: 0.66em;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                overflow: hidden;
+            }
+
+            .links {
+                top: 54%;
+                left: 59%;
+                max-width: min(92vw, 360px);
+                transform: translate(-50%, -50%) rotate(-6deg);
+            }
+
+            .links a {
+                font-size: clamp(32px, 8vw, 48px);
+                margin: -0.04em 0;
+            }
+
+            .links a .slash {
+                left: -1.28em;
+                width: calc(100% + 2.4em);
+                height: 0.58em;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .overlay {
+                padding: 20px;
+                font-size: 18px;
+            }
+
+            .links {
+                top: 55%;
+                left: 59%;
+                max-width: min(94vw, 280px);
+            }
+
+            .links a {
+                font-size: clamp(26px, 9vw, 38px);
+                line-height: 0.82;
+            }
+
+            .links a .slash {
+                left: -1.05em;
+                width: calc(100% + 2em);
+                height: 0.48em;
+            }
+
+            .links a:is(:hover, .is-active) {
+                transform: translate(calc(var(--offset-x) + 0.08em), calc(var(--offset-y) - 0.03em)) skewX(-10deg) scale(1.06);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <video id="bgVideo" muted loop playsinline>
+        <source src="videos/Main.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay" id="overlay">
+        Click anywhere to proceed
+    </div>
+
+    <div class="links">
+        <a class="is-active" href="https://www.instagram.com/notsodum/" target="_blank">
+            <span class="slash" aria-hidden="true">
+                <svg viewBox="0 0 1000 280" preserveAspectRatio="none">
+                    <polygon class="slash-shadow" points="0,184 1000,20 862,224"></polygon>
+                    <polygon class="slash-main" points="26,150 966,0 820,136"></polygon>
+                </svg>
+            </span>
+            <span class="shadow" aria-hidden="true">Instagram</span>
+            <span class="label">Instagram</span>
+            <span class="hover-fill" aria-hidden="true">Instagram</span>
+        </a>
+        <a href="https://discord.gg/" target="_blank">
+            <span class="slash" aria-hidden="true">
+                <svg viewBox="0 0 1000 280" preserveAspectRatio="none">
+                    <polygon class="slash-shadow" points="0,184 1000,20 862,224"></polygon>
+                    <polygon class="slash-main" points="26,150 966,0 820,136"></polygon>
+                </svg>
+            </span>
+            <span class="shadow" aria-hidden="true">Discord</span>
+            <span class="label">Discord</span>
+            <span class="hover-fill" aria-hidden="true">Discord</span>
+        </a>
+        <a href="https://www.github.com/notsodum/" target="_blank">
+            <span class="slash" aria-hidden="true">
+                <svg viewBox="0 0 1000 280" preserveAspectRatio="none">
+                    <polygon class="slash-shadow" points="0,184 1000,20 862,224"></polygon>
+                    <polygon class="slash-main" points="26,150 966,0 820,136"></polygon>
+                </svg>
+            </span>
+            <span class="shadow" aria-hidden="true">GitHub</span>
+            <span class="label">GitHub</span>
+            <span class="hover-fill" aria-hidden="true">GitHub</span>
+        </a>
+    </div>
+
+    <script>
+        const overlay = document.getElementById("overlay");
+        const video = document.getElementById("bgVideo");
+        const menuLinks = [...document.querySelectorAll(".links a")];
+
+        function setActiveLink(activeLink) {
+            menuLinks.forEach((link) => {
+                link.classList.toggle("is-active", link === activeLink);
+            });
+        }
+
+        menuLinks.forEach((link, index) => {
+            if (index === 0) {
+                link.classList.add("is-active");
+            }
+
+            link.addEventListener("mouseenter", () => {
+                setActiveLink(link);
+            });
+
+            link.addEventListener("focus", () => {
+                setActiveLink(link);
+            });
+        });
+
+        overlay.addEventListener("click", () => {
+            video.play();
+
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+
+            overlay.classList.add("hidden");
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+            if (!document.fullscreenElement) {
+                overlay.classList.remove("hidden");
+            }
+        });
+    </script>
+
+</body>
+</html>

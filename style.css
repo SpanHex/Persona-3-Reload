@@ -1,0 +1,143 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: -1;
+}
+
+.overlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    z-index: 10;
+    transition: opacity 0.5s ease;
+}
+
+.overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* MENU */
+.links {
+    position: absolute;
+    top: 50%;
+    left: 55%;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    z-index: 2;
+}
+
+/* BASE TEXT */
+.links a {
+    position: relative;
+    display: block;
+
+    font-family: 'Anton', sans-serif;
+    font-size: 64px;
+    font-weight: 900;
+
+    color: #6fe7ff;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    margin: 6px 0;
+    line-height: 1;
+
+    transform: skewX(-12deg);
+
+    text-shadow:
+        4px 4px 0px rgba(0,0,0,0.35),
+        8px 8px 20px rgba(0,0,0,0.4);
+
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* middle opposite tilt */
+.links a:nth-child(2) {
+    transform: skewX(12deg);
+}
+
+/* ⚪ WHITE TRIANGLE (background layer) */
+.links a::before {
+    content: "";
+    position: absolute;
+
+    left: -120px;
+    top: 55%;
+
+    width: 220%;
+    height: 130%;
+
+    background: white;
+
+    transform: translateY(-50%) rotate(100deg);
+
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+
+    opacity: 0;
+    transition: opacity 0.25s ease;
+
+    z-index: 0;
+}
+
+/* 🔴 RED TEXT (triangle clipped) */
+.links a span {
+    position: absolute;
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+
+    color: red;
+
+    pointer-events: none;
+
+    transform: skewX(-12deg);
+
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    transition: clip-path 0.25s ease;
+
+    z-index: 2;
+}
+
+/* fix middle */
+.links a:nth-child(2) span {
+    transform: skewX(12deg);
+}
+
+/* hover */
+.links a:hover {
+    color: black;
+    transform: skewX(-12deg) translateX(20px);
+}
+
+.links a:nth-child(2):hover {
+    transform: skewX(12deg) translateX(20px);
+}
+
+/* show full white triangle */
+.links a:hover::before {
+    opacity: 1;
+}
+
+/* reveal red part inside triangle */
+.links a:hover span {
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
